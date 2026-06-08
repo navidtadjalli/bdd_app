@@ -6,5 +6,6 @@ struct BDDStudioApp: App {
         WindowGroup {
             ContentView()
         }
+        .defaultSize(width: 1180, height: 760)
     }
 }

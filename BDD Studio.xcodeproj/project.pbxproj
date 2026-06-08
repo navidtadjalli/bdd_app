@@ -24,6 +24,7 @@
 		10000000000000000000020F /* checkout.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000115 /* checkout.feature */; };
 		100000000000000000000210 /* login.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000116 /* login.feature */; };
 		100000000000000000000211 /* calculations.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000117 /* calculations.feature */; };
+		100000000000000000000212 /* MainWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000011A /* MainWindowTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -67,6 +68,7 @@
 		100000000000000000000115 /* checkout.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = checkout.feature; sourceTree = "<group>"; };
 		100000000000000000000116 /* login.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = login.feature; sourceTree = "<group>"; };
 		100000000000000000000117 /* calculations.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = calculations.feature; sourceTree = "<group>"; };
+		10000000000000000000011A /* MainWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -171,6 +173,7 @@
 			children = (
 				100000000000000000000104 /* BDD_StudioUITests.swift */,
 				100000000000000000000105 /* BDD_StudioUITestsLaunchTests.swift */,
+				10000000000000000000011A /* MainWindowTests.swift */,
 			);
 			path = "BDD StudioUITests";
 			sourceTree = "<group>";
@@ -354,6 +357,7 @@
 			files = (
 				100000000000000000000204 /* BDD_StudioUITests.swift in Sources */,
 				100000000000000000000205 /* BDD_StudioUITestsLaunchTests.swift in Sources */,
+				100000000000000000000212 /* MainWindowTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
