@@ -5,14 +5,15 @@ struct ContentView: View {
     private static let sidebarWidth: CGFloat = 264
     private static let minimumSize = CGSize(width: 800, height: 520)
 
-    private let workspace: Workspace
+    @State private var workspace: Workspace
     @State private var selection: WorkspaceSelection?
     @State private var expandedFeatureIDs: Set<UUID>
     @State private var hoveredID: UUID?
+    @State private var exportRequests = 0
 
     init(workspace: Workspace? = nil) {
         let workspace = workspace ?? Self.launchWorkspace()
-        self.workspace = workspace
+        _workspace = State(initialValue: workspace)
         _selection = State(initialValue: workspace.preferences.navigation.selection)
         _expandedFeatureIDs = State(initialValue: Set(workspace.features.map(\.id)))
     }
@@ -21,7 +22,7 @@ struct ContentView: View {
         HStack(spacing: 0) {
             sidebar
                 .frame(width: Self.sidebarWidth)
-                .background(.bar)
+                .background(VisualTokens.sidebarBackground)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("main-sidebar")
 
@@ -30,6 +31,38 @@ struct ContentView: View {
         }
         .frame(minWidth: Self.minimumSize.width, minHeight: Self.minimumSize.height)
         .accessibilityIdentifier("main-window-shell")
+        .toolbar { toolbarContent }
+        .focusedValue(\.workspaceActions, makeActions())
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            breadcrumbs
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button(action: requestExport) {
+                Label("Export", systemImage: "square.and.arrow.up")
+            }
+            .help("Export features")
+            .accessibilityValue("\(exportRequests)")
+            .accessibilityIdentifier("toolbar-export")
+        }
+    }
+
+    private var breadcrumbs: some View {
+        HStack(spacing: 4) {
+            Text(selectedFeature.map { $0.name.isEmpty ? "Untitled" : $0.name } ?? "No selection")
+            if let scenario = selectedScenario {
+                Image(systemName: "chevron.right")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(scenario.name.isEmpty ? "Untitled" : scenario.name)
+            }
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("toolbar-breadcrumbs")
     }
 
     private var sidebar: some View {
@@ -145,6 +178,7 @@ struct ContentView: View {
             .font(.title3.weight(.semibold))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding()
+            .background(VisualTokens.detailBackground)
             .accessibilityIdentifier(selection == nil ? "empty-detail" : "selected-detail")
     }
 
@@ -179,7 +213,64 @@ struct ContentView: View {
     }
 
     private func rowBackground(for id: UUID, selected: Bool) -> Color {
-        selected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(hoveredID == id ? 0.06 : 0)
+        VisualTokens.rowBackground(selected: selected, hovered: hoveredID == id)
+    }
+
+    private var currentFeatureID: UUID? {
+        selection?.featureID ?? workspace.features.first?.id
+    }
+
+    private func makeActions() -> WorkspaceActions {
+        WorkspaceActions(
+            newFeature: addFeature,
+            newScenario: addScenario,
+            deleteSelection: deleteSelection,
+            export: requestExport,
+            canAddScenario: currentFeatureID != nil,
+            canDelete: selection != nil
+        )
+    }
+
+    private func requestExport() {
+        exportRequests += 1
+    }
+
+    private func addFeature() {
+        let feature = Feature.newFeature()
+        workspace.features.append(feature)
+        expandedFeatureIDs.insert(feature.id)
+        selection = WorkspaceSelection(featureID: feature.id, scenarioID: nil)
+    }
+
+    private func addScenario() {
+        guard let featureID = currentFeatureID,
+              let index = workspace.features.firstIndex(where: { $0.id == featureID }) else { return }
+        let scenario = Scenario.newScenario()
+        workspace.features[index].scenarios.append(scenario)
+        expandedFeatureIDs.insert(featureID)
+        selection = WorkspaceSelection(featureID: featureID, scenarioID: scenario.id)
+    }
+
+    private func deleteSelection() {
+        guard let selection,
+              let featureIndex = workspace.features.firstIndex(where: { $0.id == selection.featureID }) else { return }
+        if let scenarioID = selection.scenarioID {
+            guard let scenarioIndex = workspace.features[featureIndex].scenarios
+                .firstIndex(where: { $0.id == scenarioID }) else { return }
+            workspace.features[featureIndex].scenarios.remove(at: scenarioIndex)
+            let remaining = workspace.features[featureIndex].scenarios
+            let nextScenario = remaining.isEmpty ? nil : remaining[min(scenarioIndex, remaining.count - 1)].id
+            self.selection = WorkspaceSelection(featureID: selection.featureID, scenarioID: nextScenario)
+        } else {
+            workspace.features.remove(at: featureIndex)
+            expandedFeatureIDs.remove(selection.featureID)
+            if workspace.features.isEmpty {
+                self.selection = nil
+            } else {
+                let next = workspace.features[min(featureIndex, workspace.features.count - 1)]
+                self.selection = WorkspaceSelection(featureID: next.id, scenarioID: nil)
+            }
+        }
     }
 
     private static func launchWorkspace() -> Workspace {

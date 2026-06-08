@@ -4,6 +4,8 @@ This file condenses the original plan into a dependency-ordered execution map.
 The detailed work now lives in `.documents/tasks/`, and the original scope,
 release path, and out-of-scope decisions remain intact.
 
+Current completion status is tracked in `.documents/TASK_STATUS.md`.
+
 ## Manual Gates
 
 These are owner or Mac-side prerequisites, not agent-completable code tasks.
