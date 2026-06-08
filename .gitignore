@@ -1,0 +1,17 @@
+.DS_Store
+.AppleDouble
+.LSOverride
+
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcuserdatad/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+*.moved-aside
+
+graphify-out/
+.graphify_*.json
