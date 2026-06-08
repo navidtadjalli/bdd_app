@@ -138,6 +138,7 @@ enum StepKeyword: String, Codable, Equatable, Sendable, CaseIterable {
     case But
 }
 
+/// Tables preserve their header and row payload exactly as entered.
 struct Table: Codable, Equatable, Identifiable, Sendable {
     var id: UUID
     var headers: [String]
@@ -145,12 +146,14 @@ struct Table: Codable, Equatable, Identifiable, Sendable {
 
     enum CodingKeys: String, CodingKey { case id, headers, rows }
 
+    /// Preserves the exact table shape without trimming or reshaping rows.
     init(id: UUID, headers: [String] = [], rows: [[String]] = []) {
         self.id = id
         self.headers = headers
         self.rows = rows
     }
 
+    /// Legacy compatibility for row-only payloads.
     init(id: UUID, rows: [[String]]) {
         self.init(id: id, headers: rows.first ?? [], rows: Array(rows.dropFirst()))
     }

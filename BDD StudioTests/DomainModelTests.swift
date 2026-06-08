@@ -174,6 +174,81 @@ final class DomainModelTests: XCTestCase {
         XCTAssertEqual(table.rows, [["plan", "gold"]])
     }
 
+    func testTablePreservesEmptyShapesAndIdsThroughCodable() throws {
+        let tables = [
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000051"),
+                headers: [],
+                rows: []
+            ),
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000052"),
+                headers: [],
+                rows: [[]]
+            ),
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000053"),
+                headers: ["", "name", ""],
+                rows: [
+                    ["", "", ""],
+                    [],
+                    ["alpha", "", "omega"]
+                ]
+            )
+        ]
+
+        for table in tables {
+            let data = try JSONEncoder().encode(table)
+            let decoded = try JSONDecoder().decode(Table.self, from: data)
+
+            XCTAssertEqual(decoded.id, table.id)
+            XCTAssertEqual(decoded.headers, table.headers)
+            XCTAssertEqual(decoded.rows, table.rows)
+            XCTAssertEqual(decoded, table)
+        }
+    }
+
+    func testTableEqualityUsesIDsAndPayloadFields() {
+        let base = Table(
+            id: uuid("00000000-0000-0000-0000-000000000061"),
+            headers: ["customer", "status"],
+            rows: [["alice", "ready"]]
+        )
+
+        XCTAssertEqual(
+            base,
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000061"),
+                headers: ["customer", "status"],
+                rows: [["alice", "ready"]]
+            )
+        )
+        XCTAssertNotEqual(
+            base,
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000062"),
+                headers: ["customer", "status"],
+                rows: [["alice", "ready"]]
+            )
+        )
+        XCTAssertNotEqual(
+            base,
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000061"),
+                headers: ["customer", ""],
+                rows: [["alice", "ready"]]
+            )
+        )
+        XCTAssertNotEqual(
+            base,
+            Table(
+                id: uuid("00000000-0000-0000-0000-000000000061"),
+                headers: ["customer", "status"],
+                rows: [["alice", "done"]]
+            )
+        )
+    }
+
     func testNewFeatureDefaultsMatchEditorStartState() {
         let feature = Feature.newFeature(idGenerator: makeIDGenerator([
             uuid("00000000-0000-0000-0000-000000000031")
