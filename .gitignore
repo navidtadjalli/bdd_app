@@ -15,3 +15,4 @@ build/
 
 graphify-out/
 .graphify_*.json
+claude-design/
