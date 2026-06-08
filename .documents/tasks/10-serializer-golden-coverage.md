@@ -8,11 +8,11 @@ serialize exactly and remain parseable.
 08-serializer-core, 09-serializer-filenames-validation.
 
 ## Assigned model
-Codex gpt-5.4
+Claude Haiku
 
 ## Rationale
-The serializer needs fixture-backed proof, not just unit assertions, before the
-UI and export layers build on it.
+This is a tightly scoped fixture and test-wiring task with established serializer
+behavior, which fits Haiku's speed while retaining independent Codex review.
 
 ## Constraint
 Target <=200 changed implementation lines, excluding tests, fixtures, docs, and
@@ -49,4 +49,3 @@ split the task before coding.
 
 ## Commit message
 `test: add golden coverage for the serializer`
-

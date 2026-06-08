@@ -298,4 +298,154 @@ final class GherkinSerializerTests: XCTestCase {
     private func step(_ keyword: StepKeyword, _ text: String, table: Table? = nil) -> Step {
         Step(id: UUID(), keyword: keyword, text: text, table: table)
     }
+
+    func testCheckoutGoldenFixture() {
+        let feature = Feature(
+            id: UUID(),
+            name: "Checkout",
+            description: "Customers pay.\nAcross two lines.",
+            tags: ["payments", "smoke"],
+            background: [
+                step(.Given, "catalog loaded"),
+                step(.And, "shopper exists")
+            ],
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Pay immediately",
+                    tags: ["fast"],
+                    steps: [
+                        step(
+                            .Given,
+                            "cart has items",
+                            table: Table(
+                                id: UUID(),
+                                headers: ["sku", "qty"],
+                                rows: [["A", "2"], ["LONG", ""]]
+                            )
+                        ),
+                        step(.When, "payment starts"),
+                        step(.Then, "receipt appears")
+                    ]
+                ),
+                Scenario(
+                    id: UUID(),
+                    name: "Pay by card",
+                    tags: ["cards", "critical"],
+                    kind: .scenarioOutline,
+                    steps: [
+                        step(.Given, "card is <card>"),
+                        step(.But, "card is not blocked"),
+                        step(.Then, "result is <result>")
+                    ],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["card", "result"],
+                        rows: [["visa", "approved"], ["", "declined"]]
+                    )
+                )
+            ]
+        )
+
+        let expected = loadFixture("checkout.feature")
+        XCTAssertEqual(GherkinSerializer().serialize(feature), expected)
+    }
+
+    func testLoginGoldenFixture() {
+        let feature = Feature(
+            id: UUID(),
+            name: "User authentication",
+            description: "Users can log in and out.",
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Login with valid credentials",
+                    steps: [
+                        step(.Given, "user page is open"),
+                        step(
+                            .When,
+                            "user enters username and password",
+                            table: Table(
+                                id: UUID(),
+                                headers: ["username", "password"],
+                                rows: [["alice", "secret"]]
+                            )
+                        ),
+                        step(.And, "user clicks login"),
+                        step(.Then, "dashboard is visible")
+                    ]
+                ),
+                Scenario(
+                    id: UUID(),
+                    name: "Login fails with invalid password",
+                    steps: [
+                        step(.Given, "user page is open"),
+                        step(
+                            .When,
+                            "user enters username and password",
+                            table: Table(
+                                id: UUID(),
+                                headers: ["username", "password"],
+                                rows: [["alice", "wrong"]]
+                            )
+                        ),
+                        step(.And, "user clicks login"),
+                        step(.Then, "error message appears")
+                    ]
+                )
+            ]
+        )
+
+        let expected = loadFixture("login.feature")
+        XCTAssertEqual(GherkinSerializer().serialize(feature), expected)
+    }
+
+    func testCalculationsGoldenFixture() {
+        let feature = Feature(
+            id: UUID(),
+            name: "Basic calculations",
+            description: "System performs arithmetic operations.",
+            tags: ["math"],
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Add two numbers",
+                    tags: ["addition"],
+                    kind: .scenarioOutline,
+                    steps: [
+                        step(.Given, "I have entered <a> into the calculator"),
+                        step(.And, "I have entered <b> into the calculator"),
+                        step(.When, "I press add"),
+                        step(.Then, "the result should be <result> on the screen")
+                    ],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["a", "b", "result"],
+                        rows: [
+                            ["1", "1", "2"],
+                            ["2", "2", "4"],
+                            ["0", "5", "5"]
+                        ]
+                    )
+                )
+            ]
+        )
+
+        let expected = loadFixture("calculations.feature")
+        XCTAssertEqual(GherkinSerializer().serialize(feature), expected)
+    }
+
+    private func loadFixture(_ name: String) -> String {
+        let testBundle = Bundle(for: GherkinSerializerTests.self)
+        guard let fixtureURL = testBundle.url(forResource: name, withExtension: nil) else {
+            XCTFail("Fixture file not found: \(name)")
+            return ""
+        }
+        do {
+            return try String(contentsOf: fixtureURL, encoding: .utf8)
+        } catch {
+            XCTFail("Failed to load fixture: \(error)")
+            return ""
+        }
+    }
 }

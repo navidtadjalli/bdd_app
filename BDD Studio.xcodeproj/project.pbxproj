@@ -21,6 +21,9 @@
 		10000000000000000000020C /* GherkinSerializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000112 /* GherkinSerializer.swift */; };
 		10000000000000000000020D /* GherkinSerializerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000113 /* GherkinSerializerTests.swift */; };
 		10000000000000000000020E /* ValidationIssue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000114 /* ValidationIssue.swift */; };
+		10000000000000000000020F /* checkout.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000115 /* checkout.feature */; };
+		100000000000000000000210 /* login.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000116 /* login.feature */; };
+		100000000000000000000211 /* calculations.feature in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000117 /* calculations.feature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +64,9 @@
 		100000000000000000000112 /* GherkinSerializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GherkinSerializer.swift; sourceTree = "<group>"; };
 		100000000000000000000113 /* GherkinSerializerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GherkinSerializerTests.swift; sourceTree = "<group>"; };
 		100000000000000000000114 /* ValidationIssue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationIssue.swift; sourceTree = "<group>"; };
+		100000000000000000000115 /* checkout.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = checkout.feature; sourceTree = "<group>"; };
+		100000000000000000000116 /* login.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = login.feature; sourceTree = "<group>"; };
+		100000000000000000000117 /* calculations.feature */ = {isa = PBXFileReference; lastKnownFileType = text; path = calculations.feature; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +136,7 @@
 				10000000000000000000010E /* DomainModelTests.swift */,
 				100000000000000000000110 /* PersistenceTests.swift */,
 				100000000000000000000113 /* GherkinSerializerTests.swift */,
+				100000000000000000000118 /* Fixtures */,
 			);
 			path = "BDD StudioTests";
 			sourceTree = "<group>";
@@ -178,6 +185,24 @@
 			path = Config;
 			sourceTree = "<group>";
 		};
+		100000000000000000000118 /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000119 /* Gherkin */,
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		100000000000000000000119 /* Gherkin */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000115 /* checkout.feature */,
+				100000000000000000000116 /* login.feature */,
+				100000000000000000000117 /* calculations.feature */,
+			);
+			path = Gherkin;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -204,6 +229,7 @@
 			buildPhases = (
 				100000000000000000000404 /* Sources */,
 				100000000000000000000405 /* Frameworks */,
+				10000000000000000000021A /* Resources */,
 			);
 			buildRules = (
 			);
@@ -281,6 +307,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000206 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		10000000000000000000021A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10000000000000000000020F /* checkout.feature in Resources */,
+				100000000000000000000210 /* login.feature in Resources */,
+				100000000000000000000211 /* calculations.feature in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
