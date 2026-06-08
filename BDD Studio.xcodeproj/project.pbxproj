@@ -20,6 +20,7 @@
 		10000000000000000000020B /* WorkspaceMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000111 /* WorkspaceMigration.swift */; };
 		10000000000000000000020C /* GherkinSerializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000112 /* GherkinSerializer.swift */; };
 		10000000000000000000020D /* GherkinSerializerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000113 /* GherkinSerializerTests.swift */; };
+		10000000000000000000020E /* ValidationIssue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000114 /* ValidationIssue.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 		100000000000000000000111 /* WorkspaceMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/WorkspaceMigration.swift; sourceTree = "<group>"; };
 		100000000000000000000112 /* GherkinSerializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GherkinSerializer.swift; sourceTree = "<group>"; };
 		100000000000000000000113 /* GherkinSerializerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GherkinSerializerTests.swift; sourceTree = "<group>"; };
+		100000000000000000000114 /* ValidationIssue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationIssue.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +117,7 @@
 				10000000000000000000010D /* DomainModels.swift */,
 				100000000000000000000008 /* Persistence */,
 				100000000000000000000009 /* Serialization */,
+				10000000000000000000000A /* Validation */,
 				10000000000000000000010C /* Assets.xcassets */,
 			);
 			path = "BDD Studio";
@@ -146,6 +149,14 @@
 				100000000000000000000112 /* GherkinSerializer.swift */,
 			);
 			path = Serialization;
+			sourceTree = "<group>";
+		};
+		10000000000000000000000A /* Validation */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000114 /* ValidationIssue.swift */,
+			);
+			path = Validation;
 			sourceTree = "<group>";
 		};
 		100000000000000000000006 /* BDD StudioUITests */ = {
@@ -286,6 +297,7 @@
 				10000000000000000000020B /* WorkspaceMigration.swift in Sources */,
 				100000000000000000000209 /* WorkspaceStore.swift in Sources */,
 				10000000000000000000020C /* GherkinSerializer.swift in Sources */,
+				10000000000000000000020E /* ValidationIssue.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

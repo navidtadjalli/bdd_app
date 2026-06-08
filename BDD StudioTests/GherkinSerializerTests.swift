@@ -133,6 +133,168 @@ final class GherkinSerializerTests: XCTestCase {
         XCTAssertFalse(first.hasSuffix("\n\n"))
     }
 
+    func testFeatureFilenamesNormalizeAndDeduplicateInInputOrder() {
+        let serializer = GherkinSerializer()
+        let features = [
+            Feature(id: UUID(), name: "Login"),
+            Feature(id: UUID(), name: "Login!!"),
+            Feature(id: UUID(), name: ""),
+            Feature(id: UUID(), name: "../../"),
+            Feature(id: UUID(), name: "Café / Sign in")
+        ]
+
+        XCTAssertEqual(
+            serializer.featureFilenames(for: features),
+            [
+                "login.feature",
+                "login_2.feature",
+                "feature.feature",
+                "feature_2.feature",
+                "cafe-sign-in.feature"
+            ]
+        )
+    }
+
+    func testValidateFeatureReportsEmptyNamesEmptyStepsAndNoScenarios() {
+        let featureID = UUID()
+        let stepID = UUID()
+        let feature = Feature(
+            id: featureID,
+            name: "",
+            background: [Step(id: stepID, keyword: .Given, text: "", table: nil)]
+        )
+
+        let issues = GherkinSerializer().validate(feature)
+
+        XCTAssertEqual(issues.map(\.identifier), [
+            "feature.name.empty",
+            "feature.scenarios.empty",
+            "step.text.empty"
+        ])
+        XCTAssertEqual(issues.map(\.severity), [.error, .info, .warning])
+        XCTAssertEqual(issues[2].location?.stepID, stepID)
+        XCTAssertEqual(issues[0].location?.featureID, featureID)
+    }
+
+    func testValidateScenarioOutlineReportsHeaderAndPlaceholderRulesInOrder() {
+        let featureID = UUID()
+        let scenarioID = UUID()
+        let feature = Feature(
+            id: featureID,
+            name: "Checkout",
+            scenarios: [
+                Scenario(
+                    id: scenarioID,
+                    name: "",
+                    kind: .scenarioOutline,
+                    steps: [
+                        step(.Given, "pay with <card>"),
+                        step(.Then, "result is <result>")
+                    ],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["", "card", "card", "extra"],
+                        rows: [["visa", "visa", "ignored"]]
+                    )
+                )
+            ]
+        )
+
+        let issues = GherkinSerializer().validate(feature)
+
+        XCTAssertEqual(issues.map(\.identifier), [
+            "scenario.name.empty",
+            "scenario.examples.header.empty",
+            "scenario.examples.header.duplicate",
+            "scenario.examples.placeholder.missing",
+            "scenario.examples.header.unused"
+        ])
+        XCTAssertEqual(issues.map(\.severity), [.error, .error, .error, .error, .warning])
+        XCTAssertEqual(issues[1].location?.headerIndex, 0)
+        XCTAssertEqual(issues[2].location?.headerIndex, 2)
+        XCTAssertEqual(issues[4].location?.headerIndex, 3)
+    }
+
+    func testPlaceholderExtractionKeepsFirstAppearanceOrder() {
+        let feature = Feature(
+            id: UUID(),
+            name: "Checkout",
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Pay",
+                    kind: .scenarioOutline,
+                    steps: [
+                        step(.Given, "first <beta>"),
+                        step(.Then, "then <alpha> and <beta>")
+                    ],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["gamma"],
+                        rows: [["value"]]
+                    )
+                )
+            ]
+        )
+
+        let issues = GherkinSerializer().validate(feature)
+        let missingPlaceholderMessages = issues.filter { $0.identifier == "scenario.examples.placeholder.missing" }.map(\.message)
+
+        XCTAssertEqual(missingPlaceholderMessages, [
+            "Example placeholder 'beta' is missing from headers.",
+            "Example placeholder 'alpha' is missing from headers."
+        ])
+    }
+
+    func testBlankExamplesRowsStillTriggerExamplesEmptyEvenWithHeaders() {
+        let feature = Feature(
+            id: UUID(),
+            name: "Checkout",
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Pay",
+                    kind: .scenarioOutline,
+                    steps: [step(.Given, "pay with <card>")],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["card", "result"],
+                        rows: [["", ""], ["   ", "\t"]]
+                    )
+                )
+            ]
+        )
+
+        let issues = GherkinSerializer().validate(feature)
+
+        XCTAssertTrue(issues.contains { $0.identifier == "scenario.examples.empty" && $0.severity == .error })
+        XCTAssertFalse(issues.contains { $0.identifier == "scenario.examples.placeholder.missing" })
+    }
+
+    func testValidOutlineWithPopulatedRowDoesNotEmitExamplesEmpty() {
+        let feature = Feature(
+            id: UUID(),
+            name: "Checkout",
+            scenarios: [
+                Scenario(
+                    id: UUID(),
+                    name: "Pay",
+                    kind: .scenarioOutline,
+                    steps: [step(.Given, "pay with <card>")],
+                    examples: Table(
+                        id: UUID(),
+                        headers: ["card"],
+                        rows: [["visa"]]
+                    )
+                )
+            ]
+        )
+
+        let issues = GherkinSerializer().validate(feature)
+
+        XCTAssertFalse(issues.contains { $0.identifier == "scenario.examples.empty" })
+    }
+
     private func step(_ keyword: StepKeyword, _ text: String, table: Table? = nil) -> Step {
         Step(id: UUID(), keyword: keyword, text: text, table: table)
     }
