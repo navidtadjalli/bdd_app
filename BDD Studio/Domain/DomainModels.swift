@@ -29,6 +29,16 @@ struct Workspace: Codable, Equatable, Identifiable, Sendable {
         features = try container.decode([Feature].self, forKey: .features)
         preferences = try container.decode(Preferences.self, forKey: .preferences)
     }
+
+    static func empty(idGenerator: () -> UUID = UUID.init) -> Workspace {
+        Workspace(id: idGenerator(), features: [], preferences: Preferences(id: Preferences.defaultID))
+    }
+
+    func sanitizedForPresentation() -> Workspace {
+        var workspace = self
+        workspace.preferences = preferences.sanitized(for: self)
+        return workspace
+    }
 }
 
 struct Feature: Codable, Equatable, Identifiable, Sendable {
@@ -178,5 +188,65 @@ struct Table: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct Preferences: Codable, Equatable, Identifiable, Sendable {
+    static let defaultID = "preferences"
+
     var id: String
+    var navigation: WorkspaceNavigationState
+
+    enum CodingKeys: String, CodingKey { case id, navigation }
+
+    init(id: String, navigation: WorkspaceNavigationState = .init()) {
+        self.id = id
+        self.navigation = navigation
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        navigation = try container.decodeIfPresent(WorkspaceNavigationState.self, forKey: .navigation) ?? .init()
+    }
+
+    func sanitized(for workspace: Workspace) -> Preferences {
+        Preferences(id: id, navigation: navigation.sanitized(for: workspace))
+    }
+}
+
+struct WorkspaceNavigationState: Codable, Equatable, Sendable {
+    var selection: WorkspaceSelection?
+    var expandedFeatureIDs: [UUID]
+    var expandedScenarioIDs: [UUID]
+
+    init(
+        selection: WorkspaceSelection? = nil,
+        expandedFeatureIDs: [UUID] = [],
+        expandedScenarioIDs: [UUID] = []
+    ) {
+        self.selection = selection
+        self.expandedFeatureIDs = expandedFeatureIDs
+        self.expandedScenarioIDs = expandedScenarioIDs
+    }
+
+    func sanitized(for workspace: Workspace) -> WorkspaceNavigationState {
+        let scenariosByFeature = workspace.features.reduce(into: [UUID: Set<UUID>]()) { result, feature in
+            result[feature.id, default: []].formUnion(feature.scenarios.map(\.id))
+        }
+        let scenarioIDs = Set(scenariosByFeature.values.flatMap { $0 })
+        let selectedFeature = selection.flatMap { scenariosByFeature[$0.featureID] == nil ? nil : $0 }
+        let selectedScenario = selectedFeature.map { selection in
+            WorkspaceSelection(
+                featureID: selection.featureID,
+                scenarioID: selection.scenarioID.flatMap { scenariosByFeature[selection.featureID]?.contains($0) == true ? $0 : nil }
+            )
+        }
+        return WorkspaceNavigationState(
+            selection: selectedScenario,
+            expandedFeatureIDs: expandedFeatureIDs.filter { scenariosByFeature[$0] != nil },
+            expandedScenarioIDs: expandedScenarioIDs.filter { scenarioIDs.contains($0) }
+        )
+    }
+}
+
+struct WorkspaceSelection: Codable, Equatable, Sendable {
+    var featureID: UUID
+    var scenarioID: UUID?
 }

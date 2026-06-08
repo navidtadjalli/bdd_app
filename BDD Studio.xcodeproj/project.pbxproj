@@ -17,6 +17,7 @@
 		100000000000000000000208 /* DomainModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000010E /* DomainModelTests.swift */; };
 		100000000000000000000209 /* WorkspaceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000010F /* WorkspaceStore.swift */; };
 		10000000000000000000020A /* PersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000110 /* PersistenceTests.swift */; };
+		10000000000000000000020B /* WorkspaceMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000111 /* WorkspaceMigration.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,6 +54,7 @@
 		10000000000000000000010E /* DomainModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainModelTests.swift; sourceTree = "<group>"; };
 		10000000000000000000010F /* WorkspaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/WorkspaceStore.swift; sourceTree = "<group>"; };
 		100000000000000000000110 /* PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceTests.swift; sourceTree = "<group>"; };
+		100000000000000000000111 /* WorkspaceMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/WorkspaceMigration.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -127,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				10000000000000000000010F /* WorkspaceStore.swift */,
+				100000000000000000000111 /* WorkspaceMigration.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
@@ -266,6 +269,7 @@
 				100000000000000000000201 /* BDD_StudioApp.swift in Sources */,
 				100000000000000000000202 /* ContentView.swift in Sources */,
 				100000000000000000000207 /* DomainModels.swift in Sources */,
+				10000000000000000000020B /* WorkspaceMigration.swift in Sources */,
 				100000000000000000000209 /* WorkspaceStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
