@@ -1,6 +1,6 @@
 # BDD Studio Task Status
 
-Last updated: 2026-06-08
+Last updated: 2026-06-09
 
 Status is based on committed repository history. A task is marked complete only
 after its acceptance criteria have been reviewed and its available verification
@@ -20,7 +20,7 @@ has passed.
 | 10 - Serializer golden coverage | Complete | `321bf3d` |
 | 11 - Main window shell | Complete | `ec9440c` |
 | 12 - Navigation actions and restoration | Complete | `feat: wire navigation actions and restoration` |
-| 13 - Main window UI tests | Not started | - |
+| 13 - Main window UI tests | Complete | `test: cover main-window navigation with UI smoke tests` |
 | 14 - Feature editor basics | Not started | - |
 | 15 - Feature editor undo and delete | Not started | - |
 | 16 - Scenario header and type switch | Not started | - |

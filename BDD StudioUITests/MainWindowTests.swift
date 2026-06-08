@@ -31,9 +31,34 @@ final class MainWindowTests: XCTestCase {
 
     func testEmptyWorkspaceShowsSidebarAndDetailStates() {
         let app = launch(with: "--ui-testing-empty")
+        let newFeature = app.menuBars.menuItems["New Feature"]
 
+        XCTAssertTrue(app.descendants(matching: .any)["main-window-shell"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.descendants(matching: .any)["empty-sidebar"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.descendants(matching: .any)["empty-detail"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["empty-detail"].waitForExistence(timeout: 3))
+        XCTAssertTrue(newFeature.waitForExistence(timeout: 3))
+        XCTAssertTrue(newFeature.isEnabled)
+    }
+
+    func testSidebarNavigationAcrossFeaturesAndScenarios() {
+        let app = launch(with: "--ui-testing-sample", workspace: Self.sampleWorkspace)
+        let checkoutID = "10000000-0000-0000-0000-000000000001".uppercased()
+        let paymentID = "10000000-0000-0000-0000-000000000003".uppercased()
+        let loginID = "20000000-0000-0000-0000-000000000001".uppercased()
+        let breadcrumbs = app.descendants(matching: .any)["toolbar-breadcrumbs"]
+
+        XCTAssertTrue(breadcrumbs.waitForExistence(timeout: 3))
+
+        app.buttons["feature-\(loginID)"].click()
+        XCTAssertEqual(breadcrumbs.label, "Login")
+        XCTAssertEqual(app.descendants(matching: .any)["selected-detail"].label, "Login")
+
+        app.buttons["feature-\(checkoutID)"].click()
+        XCTAssertTrue(breadcrumbs.label.contains("A very long checkout feature name"))
+
+        app.buttons["scenario-\(paymentID)"].click()
+        XCTAssertTrue(breadcrumbs.label.contains("Complete payment"))
+        XCTAssertEqual(app.descendants(matching: .any)["selected-detail"].label, "Complete payment")
     }
 
     func testToolbarShowsBreadcrumbsAndExport() {
@@ -63,8 +88,8 @@ final class MainWindowTests: XCTestCase {
 
         // Deleting the feature keeps a valid selection on a sibling feature.
         app.menuBars.menuItems["Delete"].click()
-        XCTAssertFalse(breadcrumbs.label.contains("New feature"))
-        XCTAssertFalse(breadcrumbs.label.contains("No selection"))
+        XCTAssertEqual(breadcrumbs.label, "Login")
+        XCTAssertEqual(app.descendants(matching: .any)["selected-detail"].label, "Login")
     }
 
     func testStandardMenuCommandsExist() {
