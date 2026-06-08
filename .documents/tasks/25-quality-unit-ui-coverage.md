@@ -14,9 +14,9 @@ The app needs strong coverage before the CI and release tasks lock the process
 down.
 
 ## Constraint
-Target <=200 changed implementation lines, excluding tests, fixtures, docs, and
-generated Xcode project metadata. If the implementation estimate exceeds that,
-split the task before coding.
+Keep the agent/subagent prompt under 200 lines. This limits the prompt handed to
+the implementing agent, not the changed code. If the prompt would exceed that,
+split the task before assigning it.
 
 ## Original plan coverage
 - M10-01
