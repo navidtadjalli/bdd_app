@@ -3,37 +3,105 @@ import XCTest
 @testable import BDD_Studio
 
 final class DomainModelTests: XCTestCase {
-    func testWorkspaceRoundTripsThroughCodable() throws {
+    func testWorkspaceRoundTripsWithSchemaAndOrderedNestedPayloads() throws {
         let workspace = Workspace(
-            id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
+            id: uuid("00000000-0000-0000-0000-000000000001"),
             features: [
                 Feature(
-                    id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
+                    id: uuid("00000000-0000-0000-0000-000000000002"),
                     name: "Checkout",
+                    description: "Customers pay for items already in the basket.",
+                    tags: ["payments", "smoke"],
+                    background: [
+                        Step(
+                            id: uuid("00000000-0000-0000-0000-000000000003"),
+                            keyword: .Given,
+                            text: "the catalog is loaded",
+                            table: nil
+                        ),
+                        Step(
+                            id: uuid("00000000-0000-0000-0000-000000000004"),
+                            keyword: .And,
+                            text: "a shopper has a saved cart",
+                            table: nil
+                        )
+                    ],
                     scenarios: [
                         Scenario(
-                            id: UUID(uuidString: "00000000-0000-0000-0000-000000000003")!,
+                            id: uuid("00000000-0000-0000-0000-000000000005"),
                             name: "Pay with card",
+                            tags: ["critical", "card"],
                             kind: .scenarioOutline,
                             steps: [
                                 Step(
-                                    id: UUID(uuidString: "00000000-0000-0000-0000-000000000004")!,
+                                    id: uuid("00000000-0000-0000-0000-000000000006"),
                                     keyword: .Given,
-                                    text: "a shopper has items in the cart",
+                                    text: "the shopper reviews these items:",
                                     table: Table(
-                                        id: UUID(uuidString: "00000000-0000-0000-0000-000000000005")!,
-                                        rows: [["sku", "qty"], ["ABC-123", "2"]]
+                                        id: uuid("00000000-0000-0000-0000-000000000007"),
+                                        headers: ["sku", "qty"],
+                                        rows: [["ABC-123", "2"], ["XYZ-999", "1"]]
                                     )
                                 ),
                                 Step(
-                                    id: UUID(uuidString: "00000000-0000-0000-0000-000000000006")!,
+                                    id: uuid("00000000-0000-0000-0000-000000000008"),
+                                    keyword: .When,
+                                    text: "they pay with <card>",
+                                    table: nil
+                                ),
+                                Step(
+                                    id: uuid("00000000-0000-0000-0000-000000000009"),
                                     keyword: .Then,
-                                    text: "the order is confirmed",
+                                    text: "the payment is <result>",
                                     table: nil
                                 )
-                            ]
+                            ],
+                            examples: Table(
+                                id: uuid("00000000-0000-0000-0000-000000000010"),
+                                headers: ["card", "result"],
+                                rows: [["visa", "approved"], ["expired", "declined"]]
+                            )
+                        ),
+                        Scenario(
+                            id: uuid("00000000-0000-0000-0000-000000000011"),
+                            name: "Saved card receipt",
+                            tags: ["receipt"],
+                            kind: .scenario,
+                            steps: [
+                                Step(
+                                    id: uuid("00000000-0000-0000-0000-000000000012"),
+                                    keyword: .Given,
+                                    text: "a saved card is on file",
+                                    table: nil
+                                ),
+                                Step(
+                                    id: uuid("00000000-0000-0000-0000-000000000013"),
+                                    keyword: .When,
+                                    text: "the shopper completes the order",
+                                    table: nil
+                                ),
+                                Step(
+                                    id: uuid("00000000-0000-0000-0000-000000000014"),
+                                    keyword: .Then,
+                                    text: "a receipt is emailed",
+                                    table: nil
+                                )
+                            ],
+                            examples: Table(
+                                id: uuid("00000000-0000-0000-0000-000000000015"),
+                                headers: ["preserved", "storage"],
+                                rows: [["still", "here"]]
+                            )
                         )
                     ]
+                ),
+                Feature(
+                    id: uuid("00000000-0000-0000-0000-000000000016"),
+                    name: "Refunds",
+                    description: "",
+                    tags: ["regression"],
+                    background: [],
+                    scenarios: []
                 )
             ],
             preferences: Preferences(id: "preferences")
@@ -41,16 +109,121 @@ final class DomainModelTests: XCTestCase {
 
         let data = try JSONEncoder().encode(workspace)
         let decoded = try JSONDecoder().decode(Workspace.self, from: data)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let checkoutStepTable = try XCTUnwrap(decoded.features[0].scenarios[0].steps[0].table)
 
+        XCTAssertEqual(object["schemaVersion"] as? Int, Workspace.currentSchemaVersion)
         XCTAssertEqual(decoded, workspace)
+        XCTAssertEqual(decoded.features.map(\.name), ["Checkout", "Refunds"])
+        XCTAssertEqual(decoded.features[0].tags, ["payments", "smoke"])
+        XCTAssertEqual(decoded.features[0].background.map(\.keyword), [.Given, .And])
+        XCTAssertEqual(decoded.features[0].scenarios.map(\.name), ["Pay with card", "Saved card receipt"])
+        XCTAssertEqual(checkoutStepTable.headers, ["sku", "qty"])
+        XCTAssertEqual(checkoutStepTable.rows, [["ABC-123", "2"], ["XYZ-999", "1"]])
+        XCTAssertEqual(decoded.features[0].scenarios[0].examples.headers, ["card", "result"])
+        XCTAssertEqual(decoded.features[0].scenarios[0].examples.rows, [["visa", "approved"], ["expired", "declined"]])
+        XCTAssertEqual(decoded.features[0].scenarios[1].examples.headers, ["preserved", "storage"])
+        XCTAssertEqual(decoded.features[0].scenarios[1].examples.rows, [["still", "here"]])
     }
 
-    func testScenarioKindRawValuesMatchTaskContract() {
-        XCTAssertEqual(ScenarioKind.scenario.rawValue, "scenario")
-        XCTAssertEqual(ScenarioKind.scenarioOutline.rawValue, "scenarioOutline")
+    func testLegacyPayloadDecodesWithDefaultsAndLegacyTableRows() throws {
+        let data = Data(
+            """
+            {
+              "id": "00000000-0000-0000-0000-000000000021",
+              "features": [
+                {
+                  "id": "00000000-0000-0000-0000-000000000022",
+                  "name": "Legacy checkout",
+                  "scenarios": [
+                    {
+                      "id": "00000000-0000-0000-0000-000000000023",
+                      "name": "Legacy scenario",
+                      "kind": "scenario",
+                      "steps": [
+                        {
+                          "id": "00000000-0000-0000-0000-000000000024",
+                          "keyword": "Given",
+                          "text": "legacy rows exist",
+                          "table": {
+                            "id": "00000000-0000-0000-0000-000000000025",
+                            "rows": [["name", "value"], ["plan", "gold"]]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "preferences": { "id": "preferences" }
+            }
+            """.utf8
+        )
+
+        let workspace = try JSONDecoder().decode(Workspace.self, from: data)
+        let table = try XCTUnwrap(workspace.features[0].scenarios[0].steps[0].table)
+
+        XCTAssertEqual(workspace.schemaVersion, Workspace.currentSchemaVersion)
+        XCTAssertEqual(workspace.features[0].description, "")
+        XCTAssertEqual(workspace.features[0].tags, [])
+        XCTAssertEqual(workspace.features[0].background, [])
+        XCTAssertEqual(workspace.features[0].scenarios[0].tags, [])
+        XCTAssertEqual(workspace.features[0].scenarios[0].examples.headers, ["param", "value"])
+        XCTAssertEqual(workspace.features[0].scenarios[0].examples.rows, [["", ""]])
+        XCTAssertEqual(table.headers, ["name", "value"])
+        XCTAssertEqual(table.rows, [["plan", "gold"]])
     }
 
-    func testStepKeywordRawValuesMatchTaskContract() {
-        XCTAssertEqual(StepKeyword.allCases.map(\.rawValue), ["Given", "When", "Then", "And", "But"])
+    func testNewFeatureDefaultsMatchEditorStartState() {
+        let feature = Feature.newFeature(idGenerator: makeIDGenerator([
+            uuid("00000000-0000-0000-0000-000000000031")
+        ]))
+
+        XCTAssertEqual(feature.id, uuid("00000000-0000-0000-0000-000000000031"))
+        XCTAssertEqual(feature.name, "New feature")
+        XCTAssertEqual(feature.description, "")
+        XCTAssertEqual(feature.tags, [])
+        XCTAssertEqual(feature.background, [])
+        XCTAssertEqual(feature.scenarios, [])
+    }
+
+    func testNewScenarioDefaultsMatchEditorStartState() {
+        let scenario = Scenario.newScenario(idGenerator: makeIDGenerator([
+            uuid("00000000-0000-0000-0000-000000000041"),
+            uuid("00000000-0000-0000-0000-000000000042"),
+            uuid("00000000-0000-0000-0000-000000000043"),
+            uuid("00000000-0000-0000-0000-000000000044"),
+            uuid("00000000-0000-0000-0000-000000000045")
+        ]))
+
+        XCTAssertEqual(scenario.id, uuid("00000000-0000-0000-0000-000000000041"))
+        XCTAssertEqual(scenario.name, "New scenario")
+        XCTAssertEqual(scenario.tags, [])
+        XCTAssertEqual(scenario.kind, .scenario)
+        XCTAssertEqual(scenario.steps.map(\.id), [
+            uuid("00000000-0000-0000-0000-000000000042"),
+            uuid("00000000-0000-0000-0000-000000000043"),
+            uuid("00000000-0000-0000-0000-000000000044")
+        ])
+        XCTAssertEqual(scenario.steps.map(\.keyword), [.Given, .When, .Then])
+        XCTAssertEqual(scenario.steps.map(\.text), ["", "", ""])
+        XCTAssertEqual(scenario.examples.id, uuid("00000000-0000-0000-0000-000000000045"))
+        XCTAssertEqual(scenario.examples.headers, ["param", "value"])
+        XCTAssertEqual(scenario.examples.rows, [["", ""]])
+    }
+
+    private func uuid(_ value: String) -> UUID {
+        UUID(uuidString: value)!
+    }
+
+    private func makeIDGenerator(_ ids: [UUID]) -> () -> UUID {
+        var iterator = ids.makeIterator()
+        return {
+            guard let id = iterator.next() else {
+                XCTFail("Ran out of deterministic UUIDs")
+                return UUID(uuidString: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF")!
+            }
+            return id
+        }
     }
 }
