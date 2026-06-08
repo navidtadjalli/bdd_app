@@ -13,6 +13,8 @@
 		100000000000000000000204 /* BDD_StudioUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000104 /* BDD_StudioUITests.swift */; };
 		100000000000000000000205 /* BDD_StudioUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000105 /* BDD_StudioUITestsLaunchTests.swift */; };
 		100000000000000000000206 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000010C /* Assets.xcassets */; };
+		100000000000000000000207 /* DomainModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000010D /* DomainModels.swift */; };
+		100000000000000000000208 /* DomainModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000010E /* DomainModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +47,8 @@
 		10000000000000000000010A /* BDD StudioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "BDD StudioTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		10000000000000000000010B /* BDD StudioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "BDD StudioUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		10000000000000000000010C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		10000000000000000000010D /* DomainModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain/DomainModels.swift; sourceTree = "<group>"; };
+		10000000000000000000010E /* DomainModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -98,6 +102,7 @@
 			children = (
 				100000000000000000000101 /* BDD_StudioApp.swift */,
 				100000000000000000000102 /* ContentView.swift */,
+				10000000000000000000010D /* DomainModels.swift */,
 				10000000000000000000010C /* Assets.xcassets */,
 			);
 			path = "BDD Studio";
@@ -107,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				100000000000000000000103 /* BDD_StudioTests.swift */,
+				10000000000000000000010E /* DomainModelTests.swift */,
 			);
 			path = "BDD StudioTests";
 			sourceTree = "<group>";
@@ -245,6 +251,7 @@
 			files = (
 				100000000000000000000201 /* BDD_StudioApp.swift in Sources */,
 				100000000000000000000202 /* ContentView.swift in Sources */,
+				100000000000000000000207 /* DomainModels.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -253,6 +260,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				100000000000000000000203 /* BDD_StudioTests.swift in Sources */,
+				100000000000000000000208 /* DomainModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
